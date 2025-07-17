@@ -53,6 +53,11 @@ export const useCartStore = defineStore('cart', {
       }
     },
 
+    clearCart() {
+      this.items = []
+      localStorage.removeItem('cart')
+    },
+
     saveToLocalStorage() {
       localStorage.setItem('cart', JSON.stringify(this.items))
     },

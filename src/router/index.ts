@@ -13,6 +13,8 @@ import Login from '@/views/external/Login.vue'
 import Profile from '@/views/internal/UserProfile.vue'
 import Register from '@/views/external/Register.vue'
 import ResetPassword from '@/views/external/ResetPassword.vue'
+import Checkout from '@/views/internal/Checkout.vue'
+import { useAuthStore } from '@/stores/useAuthStore.ts'
 const previousRoute = ref<string | null>(null)
 const routes: RouteRecordRaw[] = [
   { path: '/', component: Home, name: 'Home' },
@@ -57,11 +59,25 @@ const routes: RouteRecordRaw[] = [
     name: 'Profile',
     component: Profile,
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/checkout',
+    name: 'Checkout',
+    component: Checkout,
+    meta: { requiresAuth: true }
   }
 ]
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+router.beforeEach((to, from, next) => {
+  const auth = useAuthStore()
+  if (to.meta.requiresAuth && !auth.user) {
+    next('/login') // not logged in, redirect to login
+  } else {
+    next() // allow navigation
+  }
 })
 
 export { router, previousRoute }

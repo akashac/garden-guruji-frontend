@@ -44,6 +44,7 @@ const handleLogin = () => {
   }
   // Simulate login
   if (email.value === 'test@example.com' && password.value === 'password') {
+    console.log(password)
     //toast.success('Login successful!')
     router.push('/profile')
   } else {

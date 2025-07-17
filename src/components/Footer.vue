@@ -53,19 +53,21 @@
       <hr class="border-light opacity-25 my-4" />
 
       <!-- Bottom Row -->
-      <!--
+
       <div class="row align-items-center text-center text-md-start">
         <div class="col-md-6 mb-3 mb-md-0 small">
           &copy; {{ currentYear }} Garden Guruji. All Rights Reserved.
         </div>
+        <!--
         <div class="col-md-6 text-md-end">
           <img src="@/assets/icons/visa.png" alt="Visa" class="me-2" height="28" />
           <img src="@/assets/icons/mastercard.png" alt="Mastercard" class="me-2" height="28" />
           <img src="@/assets/icons/upi.png" alt="UPI" class="me-2" height="28" />
         </div>
+        -->
       </div>
 
-      -->
+
     </div>
   </footer>
 </template>

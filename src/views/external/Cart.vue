@@ -66,7 +66,13 @@
               <span>₹{{ cart.totalPrice }}</span>
             </div>
 
-            <button class="btn btn-success w-100" v-blur-on-click>Proceed to Checkout</button>
+            <RouterLink
+              to="/checkout"
+              class="btn btn-color-secondary text-white w-100"
+              v-blur-on-click
+            >
+              Proceed to Checkout
+            </RouterLink>
             <RouterLink to="/" class="btn btn-link text-decoration-none d-block mt-3 text-center text-muted">
               <i class="fa fa-arrow-left me-2"></i>Continue Shopping
             </RouterLink>
