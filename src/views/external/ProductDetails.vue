@@ -29,8 +29,8 @@
         <p class="my-3 text-muted">{{ product.shortDescription }}</p>
 
         <div class="d-flex gap-3">
-          <button class="btn btn-success px-4 py-2" @click="handleAddToCart">Add to Cart</button>
-          <button class="btn btn-outline-secondary px-4 py-2">Add to Wishlist</button>
+          <button class="btn btn-success px-4 py-2" @click="handleAddToCart" v-blur-on-click>Add to Cart</button>
+          <button class="btn btn-outline-secondary px-4 py-2" v-blur-on-click>Add to Wishlist</button>
         </div>
       </div>
     </div>

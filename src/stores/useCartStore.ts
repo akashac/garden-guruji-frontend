@@ -1,5 +1,3 @@
-// stores/useCartStore.ts
-
 import { defineStore } from 'pinia'
 
 interface CartItem {
@@ -12,7 +10,9 @@ interface CartItem {
 
 export const useCartStore = defineStore('cart', {
   state: () => ({
-    items: [] as CartItem[]
+    items: [] as CartItem[],
+    isAuthenticated: false, // placeholder for auth integration
+    userId: null as number | null // optional user ID for backend
   }),
 
   getters: {
@@ -28,18 +28,27 @@ export const useCartStore = defineStore('cart', {
       } else {
         this.items.push({ ...product, quantity: 1 })
       }
-      this.saveToLocalStorage()
+
+      this.persistCart()
     },
 
     removeFromCart(id: number) {
       this.items = this.items.filter((item) => item.id !== id)
-      this.saveToLocalStorage()
+      this.persistCart()
     },
 
     updateQuantity(id: number, qty: number) {
       const item = this.items.find((i) => i.id === id)
       if (item) {
         item.quantity = qty
+        this.persistCart()
+      }
+    },
+
+    persistCart() {
+      if (this.isAuthenticated && this.userId) {
+        this.saveCartToBackend()
+      } else {
         this.saveToLocalStorage()
       }
     },
@@ -52,6 +61,41 @@ export const useCartStore = defineStore('cart', {
       const data = localStorage.getItem('cart')
       if (data) {
         this.items = JSON.parse(data)
+      }
+    },
+
+    async saveCartToBackend() {
+      try {
+        // replace with actual Laravel API call
+        await fetch(`https://yourapi.com/api/cart/${this.userId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: this.items })
+        })
+      } catch (err) {
+        console.error('Failed to sync cart with backend:', err)
+      }
+    },
+
+    async loadCartFromBackend() {
+      try {
+        const res = await fetch(`https://yourapi.com/api/cart/${this.userId}`)
+        const data = await res.json()
+        if (data.items) {
+          this.items = data.items
+        }
+      } catch (err) {
+        console.error('Failed to load cart from backend:', err)
+        // fallback to localStorage
+        this.loadFromLocalStorage()
+      }
+    },
+
+    async loadCart() {
+      if (this.isAuthenticated && this.userId) {
+        await this.loadCartFromBackend()
+      } else {
+        this.loadFromLocalStorage()
       }
     }
   }

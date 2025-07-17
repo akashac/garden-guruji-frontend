@@ -15,7 +15,7 @@
     <div class="card-body text-center d-flex flex-column justify-content-between">
       <h5 class="card-title fw-semibold mb-2 text-dark">{{ product.name }}</h5>
       <p class="text-success fw-bold mb-2">₹{{ product.price }}</p>
-      <button class="btn btn-color btn-sm btn-rounded-12 w-100 mt-auto" @click="handleAddToCart">
+      <button class="btn btn-color btn-sm btn-rounded-12 w-100 mt-auto" @click="handleAddToCart" v-blur-on-click>
         Add to Cart
       </button>
     </div>

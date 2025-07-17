@@ -6,6 +6,8 @@ import App from './App.vue'
 import router from './router'
 import '@/assets/css/styles.css'
 
+import blurOnClick from './directives/v-blur-on-click'
+
 
 const app = createApp(App)
 const pinia = createPinia();
@@ -13,7 +15,7 @@ const pinia = createPinia();
 app.use(pinia);
 app.use(router)
 
-
+app.directive('blur-on-click', blurOnClick)
 app.mount('#app')
 
 

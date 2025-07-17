@@ -3,11 +3,13 @@
   <!-- Top Strip -->
   <div class="bg-dark text-white small px-3 py-1 d-none d-md-flex justify-content-between align-items-center">
     <div>Welcome to Garden Guruji!</div>
+    <!--
     <div>
       <a href="#" class="text-white text-decoration-none mx-2">Language</a>
       <a href="#" class="text-white text-decoration-none mx-2">Help</a>
       <a href="#" class="text-white text-decoration-none mx-2">Sign In</a>
     </div>
+    -->
   </div>
 
   <nav class="navbar navbar-expand-lg navbar-dark bg-secondary-color px-3 py-2 sticky-top shadow-sm">
@@ -77,9 +79,9 @@
 
       <!-- Right Icons -->
       <div class="d-flex align-items-center">
-        <RouterLink to="/account" class="text-white me-3">
+        <button @click="handleUserClick" class="btn text-white">
           <i class="fa fa-user fa-lg"></i>
-        </RouterLink>
+        </button>
         <RouterLink to="/cart" class="text-white position-relative">
           <i class="fa fa-cart-shopping fa-lg"></i>
           <span
@@ -103,11 +105,24 @@ import { useRoute } from 'vue-router'
 import MobileMenu from '@/components/MobileMenu.vue'
 import { dropdownMenus, staticLinks } from '@/utilities/navmenu'
 import { useCartStore } from '@/stores/useCartStore'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/useAuthStore'
+
 
 const route = useRoute()
 const mobileOpen = ref(false)
 const searchQuery = ref('')
 const cart = useCartStore()
+const router = useRouter()
+const auth = useAuthStore()
+
+const handleUserClick = () => {
+  if (auth.user) {
+    router.push('/profile') // route for logged-in profile page
+  } else {
+    router.push('/login') // route for login page
+  }
+}
 
 </script>
 

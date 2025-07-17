@@ -9,6 +9,8 @@ import Home from '../views/external/Home.vue'
 import CategoryProducts from '../views/external/CategoryProducts.vue'
 import ProductDetails from '../views/external/ProductDetails.vue'
 import Cart from '../views/external/Cart.vue'
+import Login from '@/views/external/Login.vue'
+import Profile from '@/views/internal/UserProfile.vue'
 const previousRoute = ref<string | null>(null)
 const routes: RouteRecordRaw[] = [
   { path: '/', component: Home, name: 'Home' },
@@ -33,6 +35,17 @@ const routes: RouteRecordRaw[] = [
     name: 'Cart',
     component: Cart
   },
+  {
+    path: '/login',
+    name: 'Login',
+    component: Login
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: Profile,
+    meta: { requiresAuth: true }
+  }
 ]
 const router = createRouter({
   history: createWebHistory(),
