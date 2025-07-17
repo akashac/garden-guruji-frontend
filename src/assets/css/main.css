@@ -1,0 +1,50 @@
+@import './base.css';
+
+#app {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-height: 100vh;
+}
+
+a,
+.green {
+  text-decoration: none;
+  color: #ffffff;
+  transition: 0.4s;
+  padding: 3px;
+}
+
+.primary-color {
+  color: #b3eb32;
+}
+.secondary-color {
+  color: #558948;
+}
+
+.bg-primary-color {
+  background-color: #b3eb32 !important;
+}
+.bg-secondary-color {
+  background-color: #558948 !important;
+}
+
+.btn-color {
+  background-color: #84AE2F !important;
+}
+.btn-rounded-12 {
+  border-radius: 12px !important;
+}
+
+@media (hover: hover) {
+  a:hover {
+    background-color: hsla(160, 100%, 37%, 0.2);
+  }
+}
+
+@media (min-width: 1024px) {
+  body {
+    display: flex;
+    place-items: center;
+  }
+}

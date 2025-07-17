@@ -1,0 +1,43 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
+
+import { ref } from 'vue'
+import Home from '../views/external/Home.vue'
+//import About from '../views/About.vue'
+//import Contact from '@/views/Contact.vue'
+//import Blog from '@/views/Blog.vue'
+import CategoryProducts from '../views/external/CategoryProducts.vue'
+import ProductDetails from '../views/external/ProductDetails.vue'
+import Cart from '../views/external/Cart.vue'
+const previousRoute = ref<string | null>(null)
+const routes: RouteRecordRaw[] = [
+  { path: '/', component: Home, name: 'Home' },
+  //{ path: '/about', name: 'About', component: About },
+  //{ path: '/contact', name: 'Contact', component: Contact },
+  //{ path: '/blog', name: 'Blog', component: Blog },
+
+  {
+    path: '/products',
+    name: 'CategoryProducts',
+    component: CategoryProducts
+    // You can access `category` via query param (e.g., /products?category=outdoor)
+  },
+  {
+    path: '/product/:slug',
+    name: 'ProductDetails',
+    component: ProductDetails,
+    props: true
+  },
+  {
+    path: '/cart',
+    name: 'Cart',
+    component: Cart
+  },
+]
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+export { router, previousRoute }
+export default router

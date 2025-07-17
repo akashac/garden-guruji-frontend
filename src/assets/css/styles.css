@@ -1,0 +1,271 @@
+.card {
+  border-radius: 10px;
+}
+
+.grecaptcha-badge {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: fixed !important;
+  bottom: -100px !important;
+}
+.login-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centers the heading horizontally */
+  justify-content: center;
+  height: 100vh;
+  background-color: #ffffff;
+  background-image: url('./../images/login-background.png'); /* Background Image */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative; /* Ensures absolute positioning works */
+}
+
+.hero-wrapper {
+  height: 60vh;
+  background-color: #ffffff;
+  background-image: url('./../images/hero-img.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+}
+
+
+.login-heading {
+  color: #000000;
+  text-align: center;
+  width: 100%;
+  position: absolute;
+  top: 20px; /* Adjust as needed */
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.login-container {
+  width: 100%;
+  max-width: 500px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-left: auto;
+  margin-right: 20px;
+}
+.forgot-password-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f4f7fc;
+  background-image: url('./../images/login-background.png'); /* Add the path to your image */
+  background-size: cover; /* Ensures the image covers the entire area */
+  background-position: center; /* Centers the image */
+  background-repeat: no-repeat; /* Prevents the image from repeating */
+}
+
+.forgot-password-container {
+  background-color: #fff;
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+}
+
+.form-step {
+  padding: 1rem;
+}
+
+.is-invalid {
+  border-color: #e74c3c;
+}
+
+.invalid-feedback {
+  color: #e74c3c;
+}
+
+.login-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #ffffff;
+  background-image: url('./../images/login-background.png'); /* Add the path to your image */
+  background-size: cover; /* Ensures the image covers the entire area */
+  background-position: center; /* Centers the image */
+  background-repeat: no-repeat; /* Prevents the image from repeating */
+}
+
+.login-container {
+  width: 100%;
+  max-width: 500px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-left: auto;
+  margin-right: 20px;
+}
+
+/* Adjust input group for password field */
+.input-group .btn {
+  border-left: 1;
+}
+
+.input-group input {
+  border-right: 0;
+}
+
+.welcome-regional-admin {
+  position: relative;
+  height: 100vh;
+  background-color: #ffffff;
+  background-image: url('./../images/regional-admin-welcome.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding-top: 20px;
+  color: black; /* Adjust text color based on image */
+}
+
+.welcome-regional-admin h2,
+.welcome-regional-admin .regional-admin-details {
+  position: relative;
+  z-index: 10; /* Ensures text appears above the background */
+}
+
+/* Optional: Add an overlay for better text readability */
+.welcome-regional-admin::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.club-logo {
+  width: 350px; /* Fixed width */
+  height: 350px; /* Fixed height */
+  object-fit: contain; /* Prevents distortion, adds empty space if needed */
+  background-color: transparent;
+}
+
+
+.card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.dcb-btn-primary {
+  background-color: #cd071e !important;
+  color: #ffffff;
+}
+
+.text-dcb-primary {
+  color: #cd071e !important;
+}
+
+.text-black {
+  color: #000000 !important;
+}
+
+
+.dcb-background-primary {
+  background-color: #cd071e !important;
+}
+
+.cover-image {
+  width: 100%;
+  height: 300px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 10px;
+}
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-avatar img {
+  width: 130px;
+  height: 130px;
+  object-fit: cover;
+  border: 4px solid white;
+  position: absolute;
+  bottom: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.cookie-card {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 280px;
+  background: white;
+  padding: 15px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.cookie-card h4 {
+  margin: 0 0 10px;
+}
+
+.cookie-card p {
+  margin: 0 0 10px;
+}
+
+.cookie-card a {
+  color: #007bff;
+  text-decoration: underline;
+}
+
+.accept-btn {
+  background: #cd071e;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: white;
+  border-radius: 4px;
+}
+@media (max-width: 768px) {
+  .profile-avatar img {
+    width: 100px;
+    height: 100px;
+    bottom: -50px;
+  }
+  .cover-image {
+    height: 200px;
+  }
+}
+
+
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+  .login-container,
+  .forgot-password-container {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+  input,
+  textarea,
+  select {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+}
