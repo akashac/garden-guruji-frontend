@@ -11,6 +11,8 @@ import ProductDetails from '../views/external/ProductDetails.vue'
 import Cart from '../views/external/Cart.vue'
 import Login from '@/views/external/Login.vue'
 import Profile from '@/views/internal/UserProfile.vue'
+import Register from '@/views/external/Register.vue'
+import ResetPassword from '@/views/external/ResetPassword.vue'
 const previousRoute = ref<string | null>(null)
 const routes: RouteRecordRaw[] = [
   { path: '/', component: Home, name: 'Home' },
@@ -39,6 +41,16 @@ const routes: RouteRecordRaw[] = [
     path: '/login',
     name: 'Login',
     component: Login
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: Register
+  },
+  {
+    path: '/reset-password',
+    name: 'ResetPassword',
+    component: ResetPassword
   },
   {
     path: '/profile',

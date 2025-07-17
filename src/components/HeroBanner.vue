@@ -5,7 +5,7 @@
         <div class="col-md-10 col-lg-6">
           <h1 class="display-4 fw-bold mb-3">Green Your Space</h1>
           <p class="lead mb-4">Plants for Home and Office</p>
-          <RouterLink to="/products?category=all" class="btn btn-color text-white px-4 py-3 btn-rounded-12">
+          <RouterLink to="/products?category=all" class="btn btn-color-secondary text-white px-4 py-3 btn-rounded-12">
             Shop Now
           </RouterLink>
         </div>
@@ -21,18 +21,4 @@
 <style scoped>
 
 
-/* Custom Button */
-.btn-color {
-  background-color: #558948;
-  border: none;
-  transition: all 0.3s ease;
-}
-.btn-color:hover {
-  background-color: #456e3b;
-}
-
-/* Rounded button */
-.btn-rounded-12 {
-  border-radius: 12px;
-}
 </style>

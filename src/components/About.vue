@@ -20,7 +20,7 @@
           </p>
 
           <div class="mt-3">
-            <button class="btn btn-color text-white px-4 py-3 btn-rounded-12">
+            <button class="btn btn-color-secondary text-white px-4 py-3 btn-rounded-12">
               Read More
             </button>
           </div>
@@ -44,15 +44,5 @@
 </script>
 
 <style scoped>
-.btn-color {
-  background-color: #558948;
-  border: none;
-  transition: all 0.3s ease;
-}
-.btn-color:hover {
-  background-color: #456e3b;
-}
-.btn-rounded-12 {
-  border-radius: 12px;
-}
+
 </style>

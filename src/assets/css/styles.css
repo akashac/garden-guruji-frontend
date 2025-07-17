@@ -165,13 +165,30 @@
   padding: 20px;
 }
 
+
+
+/* Custom Button */
+.btn-color-secondary {
+  background-color: #84AE2F;
+  border: none;
+  transition: all 0.3s ease;
+}
+.btn-color-secondary:hover {
+  background-color: #456e3b;
+}
+
+/* Rounded button */
+.btn-rounded-12 {
+  border-radius: 12px;
+}
+
 .dcb-btn-primary {
   background-color: #cd071e !important;
   color: #ffffff;
 }
 
-.text-dcb-primary {
-  color: #cd071e !important;
+.text-gg-secondary {
+  color: #84AE2F !important;
 }
 
 .text-black {

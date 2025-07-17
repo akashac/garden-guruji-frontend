@@ -15,7 +15,7 @@
     <div class="card-body text-center d-flex flex-column justify-content-between">
       <h5 class="card-title fw-semibold mb-2 text-dark">{{ product.name }}</h5>
       <p class="text-success fw-bold mb-2">₹{{ product.price }}</p>
-      <button class="btn btn-color btn-sm btn-rounded-12 w-100 mt-auto" @click="handleAddToCart" v-blur-on-click>
+      <button class="btn btn-color-secondary btn-sm btn-rounded-12 w-100 mt-auto text-white" @click="handleAddToCart" v-blur-on-click>
         Add to Cart
       </button>
     </div>
@@ -55,19 +55,6 @@ function handleAddToCart() {
 </script>
 
 <style scoped>
-.btn-color {
-  background-color: #558948;
-  border: none;
-  transition: all 0.3s ease;
-}
-
-.btn-color:hover {
-  background-color: #456e3b;
-}
-
-.btn-rounded-12 {
-  border-radius: 12px;
-}
 
 .object-fit-contain {
   object-fit: contain;
