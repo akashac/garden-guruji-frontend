@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
+import { useLoaderStore } from '@/stores/useLoaderStore'
 
 import { ref } from 'vue'
 import Home from '../views/external/Home.vue'
@@ -80,5 +81,16 @@ router.beforeEach((to, from, next) => {
   }
 })
 
+
+router.beforeEach((to, from, next) => {
+  const loader = useLoaderStore()
+  loader.start()
+  setTimeout(() => next(), 300) // add small delay for animation
+})
+
+router.afterEach(() => {
+  const loader = useLoaderStore()
+  loader.stop()
+})
 export { router, previousRoute }
 export default router
