@@ -29,6 +29,12 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { onMounted, ref } from 'vue'
+import { CategoryService, Category } from '@/services/categoryService'
+
+const cat = ref<Category[]>([])
+const isLoading = ref(true)
+
 
 const router = useRouter()
 
@@ -58,6 +64,20 @@ const categories = [
     slug: 'gardening-tools'
   }
 ]
+
+
+
+onMounted(async () => {
+  try {
+    cat.value = await CategoryService.getAll()
+    console.log(cat.value)
+
+  } catch (error) {
+    console.error('Failed to load categories', error)
+  } finally {
+    isLoading.value = false
+  }
+})
 
 const goToCategory = (category: string) => {
   router.push({ path: '/products', query: { category } })
