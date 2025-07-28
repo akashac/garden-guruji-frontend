@@ -9,7 +9,6 @@ export interface Category {
 
 export const CategoryService = {
   getAll(): Promise<Category[]> {
-    console.log("hello")
     return api.get('/categories').then(res => res.data)
   },
 

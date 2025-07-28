@@ -3,85 +3,82 @@
     <div class="container">
       <h2 class="text-center fw-bold mb-4 fs-3">Shop by Category</h2>
 
-      <div class="row g-4">
-        <div
-          class="col-6 col-md-4 col-lg-3"
-          v-for="cat in categories"
-          :key="cat.id"
+      <div v-if="!isLoading">
+        <Swiper
+          :modules="[Navigation, Pagination, Autoplay]"
+          :space-between="20"
+          :navigation="true"
+          :pagination="{ clickable: true }"
+          :autoplay="{ delay: 3000, disableOnInteraction: false }"
+          :loop="true"
+          :breakpoints="{
+            0: { slidesPerView: 2 },
+            576: { slidesPerView: 3 },
+            768: { slidesPerView: 4 },
+            992: { slidesPerView: 4 }
+          }"
+          class="swiper-category"
         >
-          <div
-            class="text-center border rounded p-4 h-100 bg-light category-box"
-            @click="goToCategory(cat.name)"
+          <SwiperSlide
+            v-for="cat in categories"
+            :key="cat.id"
           >
-            <img
-              :src="cat.image"
-              :alt="cat.name"
-              class="img-fluid mb-3"
-              style="max-height: 96px; object-fit: contain;"
-            />
-            <p class="fw-semibold mb-0 text-dark">{{ cat.name }}</p>
-          </div>
-        </div>
+            <div
+              class="text-center border rounded p-4 h-100 bg-light category-box"
+              @click="goToCategory(cat.name)"
+            >
+              <img
+                loading="lazy"
+                :src="fullImageUrl(cat.image)"
+                :alt="cat.name"
+                class="img-fluid mb-3"
+                style="max-height: 96px; object-fit: contain;"
+              />
+              <p class="fw-semibold mb-0 text-dark">{{ cat.name }}</p>
+            </div>
+          </SwiperSlide>
+        </Swiper>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { Swiper, SwiperSlide } from 'swiper/vue'
+import { Navigation, Pagination, Autoplay } from 'swiper/modules'
+import 'swiper/css'
+import 'swiper/css/navigation'
+import 'swiper/css/pagination'
+
 import { useRouter } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import { CategoryService, Category } from '@/services/categoryService'
 
-const cat = ref<Category[]>([])
+const categories = ref<Category[]>([])
 const isLoading = ref(true)
-
 
 const router = useRouter()
 
-const categories = [
-  {
-    id: 1,
-    name: 'Indoor Plants',
-    image: new URL('@/assets/images/category-indoor-plants.png', import.meta.url).href,
-    slug: 'indoor-plants',
-  },
-  {
-    id: 2,
-    name: 'Outdoor Plants',
-    image: new URL('@/assets/images/category-outdoor-plants.png', import.meta.url).href,
-    slug: 'outdoor-plants'
-  },
-  {
-    id: 3,
-    name: 'Pots & Planters',
-    image: new URL('@/assets/images/category-pots.png', import.meta.url).href,
-    slug: 'pots-& Planters'
-  },
-  {
-    id: 4,
-    name: 'Gardening Tools',
-    image: new URL('@/assets/images/category-tools.png', import.meta.url).href,
-    slug: 'gardening-tools'
-  }
-]
+const baseURL = import.meta.env.VITE_BASE_URL
 
+const fullImageUrl = (imagePath: string) => {
+  if (imagePath.startsWith('http')) return imagePath
+  return `${baseURL}${imagePath}`
+}
 
+const goToCategory = (category: string) => {
+  router.push({ path: '/products', query: { category } })
+}
 
 onMounted(async () => {
   try {
-    cat.value = await CategoryService.getAll()
-    console.log(cat.value)
-
+    categories.value = await CategoryService.getAll()
   } catch (error) {
     console.error('Failed to load categories', error)
   } finally {
     isLoading.value = false
   }
 })
-
-const goToCategory = (category: string) => {
-  router.push({ path: '/products', query: { category } })
-}
 </script>
 
 <style scoped>
@@ -92,5 +89,39 @@ const goToCategory = (category: string) => {
 .category-box:hover {
   transform: translateY(-4px);
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+
+.swiper-category {
+  padding-bottom: 48px;
+}
+
+/* Navigation arrows */
+.swiper-button-prev,
+.swiper-button-next {
+  color: #2d6a4f !important;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  padding: 0.5rem;
+  width: 36px;
+  height: 36px;
+  top: 35%;
+  transform: translateY(-50%);
+}
+
+.swiper-button-prev::after,
+.swiper-button-next::after {
+  font-size: 1rem;
+  color: #2d6a4f !important;
+}
+
+/* Pagination dots */
+.swiper-pagination-bullet {
+  background-color: #ccc;
+  opacity: 1;
+}
+
+.swiper-pagination-bullet-active {
+  background-color: #2d6a4f;
 }
 </style>
