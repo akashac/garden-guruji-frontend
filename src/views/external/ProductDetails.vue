@@ -4,7 +4,7 @@
     <nav class="mb-3">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><RouterLink to="/" class="text-black">Home</RouterLink></li>
-        <li class="breadcrumb-item"><RouterLink to="/products?category=all" class="text-black">Products</RouterLink></li>
+        <li class="breadcrumb-item"><RouterLink to="/products" class="text-black">Products</RouterLink></li>
         <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
       </ol>
     </nav>

@@ -3,11 +3,17 @@
     <RouterLink :to="`/product/${product.slug}`" class="text-decoration-none text-dark">
       <!-- Product Image -->
       <img
-        :src="product.image"
+        :src="fullImageUrl(product.image)"
         :alt="product.name"
         class="card-img-top object-fit-contain p-3"
         loading="lazy"
         style="height: 180px;"
+      />
+
+      <img
+        loading="lazy"
+        class="img-fluid mb-3"
+        style="max-height: 96px; object-fit: contain;"
       />
     </RouterLink>
 
@@ -26,6 +32,7 @@
 import { defineProps } from 'vue'
 import { useCartUtils } from '@/utilities/cart.ts'
 import { Toast } from '@/utilities/SweetAlertUtilities.ts'
+import { fullImageUrl } from '@/utilities/otherUtils.ts'
 
 const { addToCart } = useCartUtils()
 

@@ -1,4 +1,4 @@
-import api from '@/utils/axios'
+import api from '@/utilities/axios.ts'
 
 export interface Category {
   id: number

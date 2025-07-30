@@ -25,7 +25,7 @@
           >
             <div
               class="text-center border rounded p-4 h-100 bg-light category-box"
-              @click="goToCategory(cat.name)"
+              @click="goToCategory(cat.slug)"
             >
               <img
                 loading="lazy"
@@ -53,18 +53,14 @@ import 'swiper/css/pagination'
 import { useRouter } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import { CategoryService, Category } from '@/services/categoryService'
+import { fullImageUrl } from '@/utilities/otherUtils.ts'
 
 const categories = ref<Category[]>([])
 const isLoading = ref(true)
 
 const router = useRouter()
 
-const baseURL = import.meta.env.VITE_BASE_URL
 
-const fullImageUrl = (imagePath: string) => {
-  if (imagePath.startsWith('http')) return imagePath
-  return `${baseURL}${imagePath}`
-}
 
 const goToCategory = (category: string) => {
   router.push({ path: '/products', query: { category } })
