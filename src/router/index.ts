@@ -4,9 +4,9 @@ import { useLoaderStore } from '@/stores/useLoaderStore'
 
 import { ref } from 'vue'
 import Home from '../views/external/Home.vue'
-//import About from '../views/About.vue'
-//import Contact from '@/views/Contact.vue'
-//import Blog from '@/views/Blog.vue'
+import About from '../views/external/About.vue'
+import Contact from '../views/external/Contact.vue'
+import Blog from '../views/external/Blog.vue'
 import CategoryProducts from '../views/external/CategoryProducts.vue'
 import ProductDetails from '../views/external/ProductDetails.vue'
 import Cart from '../views/external/Cart.vue'
@@ -19,9 +19,9 @@ import { useAuthStore } from '@/stores/useAuthStore.ts'
 const previousRoute = ref<string | null>(null)
 const routes: RouteRecordRaw[] = [
   { path: '/', component: Home, name: 'Home' },
-  //{ path: '/about', name: 'About', component: About },
-  //{ path: '/contact', name: 'Contact', component: Contact },
-  //{ path: '/blog', name: 'Blog', component: Blog },
+  { path: '/about', name: 'About', component: About },
+  { path: '/contact', name: 'Contact', component: Contact },
+  { path: '/blog', name: 'Blog', component: Blog },
 
   {
     path: '/products',

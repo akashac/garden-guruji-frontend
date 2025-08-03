@@ -30,6 +30,7 @@
       <div class="collapse navbar-collapse mt-3 mt-lg-0 justify-content-lg-center d-none d-lg-block">
         <ul class="navbar-nav gap-3">
           <!-- Dropdowns -->
+          <!--
           <li class="nav-item dropdown hover-dropdown" v-for="(item, idx) in dropdownMenus" :key="idx">
             <a
               class="nav-link dropdown-toggle text-white"
@@ -49,7 +50,10 @@
               </li>
             </ul>
           </li>
+
+          -->
           <!-- Static menu items -->
+
           <li class="nav-item" v-for="item in staticLinks" :key="item.label">
             <RouterLink
               :to="item.path"
@@ -59,6 +63,7 @@
               {{ item.label }}
             </RouterLink>
           </li>
+
         </ul>
       </div>
 

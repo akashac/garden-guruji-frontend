@@ -44,12 +44,14 @@
         <hr />
 
         <!-- Account/Orders -->
+        <!--
         <RouterLink to="/orders" class="text-dark text-decoration-none d-block my-2 fw-medium" @click="closeMenu">
           Returns & Orders
         </RouterLink>
         <RouterLink to="/account" class="text-dark text-decoration-none d-block my-2 fw-medium" @click="closeMenu">
           Account & Lists
         </RouterLink>
+        -->
       </div>
     </div>
   </div>

@@ -13,7 +13,7 @@
               <!-- Image -->
               <div class="col-4 col-sm-3 text-center">
                 <img
-                  :src="item.image"
+                  :src="fullImageUrl(item.image)"
                   :alt="item.name"
                   class="img-fluid rounded"
                   style="max-height: 100px; object-fit: contain;"
@@ -91,6 +91,7 @@
 
 <script setup lang="ts">
 import { useCartStore } from '@/stores/useCartStore'
+import { fullImageUrl } from '@/utilities/otherUtils.ts'
 const cart = useCartStore()
 
 const decreaseQty = (item: any) => {

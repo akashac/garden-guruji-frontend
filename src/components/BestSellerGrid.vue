@@ -14,35 +14,20 @@
 
 <script setup lang="ts">
 import ProductCard from '@/components/ProductCard.vue'
+import { onMounted, ref } from 'vue'
 
-const products = [
-  {
-    id: 1,
-    name: 'Indoor Plants',
-    price: 9999,
-    image: new URL('@/assets/images/category-indoor-plants.png', import.meta.url).href,
-    slug: 'peace-lily-plant'
-  },
-  {
-    id: 2,
-    name: 'Outdoor Plants',
-    price: 5599,
-    image: new URL('@/assets/images/category-outdoor-plants.png', import.meta.url).href,
-    slug: 'outdoor-plant'
-  },
-  {
-    id: 3,
-    name: 'Pots & Planters',
-    price: 1399,
-    image: new URL('@/assets/images/category-pots.png', import.meta.url).href,
-    slug: 'pots-& Planters'
-  },
-  {
-    id: 4,
-    name: 'Gardening Tools',
-    price: 4599,
-    image: new URL('@/assets/images/category-tools.png', import.meta.url).href,
-    slug: 'gardening-tools'
+import { ProductService } from '@/services/productService.ts'
+
+const products= ref()
+const isLoading = ref(true)
+
+onMounted(async () => {
+  try {
+    products.value = await ProductService.getBestSellerProducts()
+  } catch (error) {
+    console.error('Failed to load best seller products', error)
+  } finally {
+    isLoading.value = false
   }
-]
+})
 </script>

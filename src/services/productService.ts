@@ -6,8 +6,17 @@ export interface Product {
   slug: string
   price: number
   image: string
+  description?: string
   // Add more fields as needed
 }
+
+export interface PaginatedProductResponse {
+  products: Product[]
+  total: number
+  current_page: number
+  last_page: number
+}
+
 
 export const ProductService = {
   // Get all products
@@ -17,8 +26,18 @@ export const ProductService = {
   },
 
   // Get products by category slug
-  async getByCategorySlug(slug: string): Promise<Product[]> {
+  async getProductsByCategorySlug(slug: string): Promise<Product[]> {
     const response = await api.get(`/categories/${slug}/products`)
+    return response.data.products
+  },
+
+  async getProductBySlug(slug: string): Promise<Product[]> {
+    const response = await api.get(`/products/${slug}`)
+    return response.data
+  },
+
+  async getBestSellerProducts(): Promise<Product[]> {
+    const response = await api.get(`/products/best-seller`)
     return response.data.products
   }
 }

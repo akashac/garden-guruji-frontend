@@ -54,7 +54,7 @@ onMounted(async () => {
 
   if (slug) {
     try {
-      products.value = await ProductService.getByCategorySlug(slug)
+      products.value = await ProductService.getProductsByCategorySlug(slug)
     } catch (err) {
       console.error('Failed to fetch products', err)
     } finally {

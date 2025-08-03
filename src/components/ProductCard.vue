@@ -9,12 +9,6 @@
         loading="lazy"
         style="height: 180px;"
       />
-
-      <img
-        loading="lazy"
-        class="img-fluid mb-3"
-        style="max-height: 96px; object-fit: contain;"
-      />
     </RouterLink>
 
     <!-- Card Body -->
