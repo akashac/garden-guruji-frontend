@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router'
 import { useLoaderStore } from '@/stores/useLoaderStore'
 
@@ -72,14 +72,16 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
 })
-router.beforeEach((to, from, next) => {
-  const auth = useAuthStore()
-  if (to.meta.requiresAuth && !auth.user) {
-    next('/login') // not logged in, redirect to login
+router.beforeEach((to, _from, next) => {
+  const auth = useAuthStore();
+
+  if (to.meta.requiresAuth && !auth.isLoggedIn()) {
+    // send to login & keep intended destination
+    next({ name: 'Login', query: { redirect: to.fullPath } });
   } else {
-    next() // allow navigation
+    next();
   }
-})
+});
 
 
 router.beforeEach((to, from, next) => {

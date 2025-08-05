@@ -1,23 +1,27 @@
 // stores/useAuthStore.ts
 import { defineStore } from 'pinia'
+interface User { id: number; name: string; email: string }
 
 export const useAuthStore = defineStore('auth', {
+
   state: () => ({
-    user: null as null | { id: number; name: string }
+    user:  null as User | null,
+    token: localStorage.getItem('token') || null
   }),
 
+
   actions: {
-    login(userData: { id: number; name: string }) {
-      this.user = userData
-      localStorage.setItem('user', JSON.stringify(userData))
+    setAuth(user: User, token: string) {
+      this.user  = user;
+      this.token = token;
+      localStorage.setItem('token', token);
     },
     logout() {
-      this.user = null
-      localStorage.removeItem('user')
+      this.user = null;
+      this.token = null;
+      localStorage.removeItem('token');
     },
-    loadUserFromStorage() {
-      const stored = localStorage.getItem('user')
-      if (stored) this.user = JSON.parse(stored)
-    }
+    /** quick helper */
+    isLoggedIn(): boolean { return !!this.token; }
   }
 })

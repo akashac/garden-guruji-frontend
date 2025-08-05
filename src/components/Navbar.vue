@@ -122,7 +122,7 @@ const router = useRouter()
 const auth = useAuthStore()
 
 const handleUserClick = () => {
-  if (auth.user) {
+  if (auth.isLoggedIn()) {
     router.push('/profile') // route for logged-in profile page
   } else {
     router.push('/login') // route for login page
