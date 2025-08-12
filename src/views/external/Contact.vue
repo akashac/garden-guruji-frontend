@@ -1,11 +1,11 @@
-<script setup lang="ts">
-
-</script>
-
 <template>
-This is contact
+  <section class="container py-5">   <!-- single root element -->
+    <h1 class="mb-4">Contact</h1>
+    <p class="text-muted">We’d love to hear from you.</p>
+    <!-- your form/content here -->
+  </section>
 </template>
 
-<style scoped>
-
-</style>
+<script setup lang="ts">
+// your logic
+</script>

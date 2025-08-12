@@ -5,30 +5,38 @@
     <form @submit.prevent="handleLogin" novalidate>
       <!-- Email -->
       <div class="mb-3">
-        <label>Email</label>
+        <label class="form-label">Email</label>
         <input
           type="email"
           v-model.trim="email"
-          required
           class="form-control"
-          :class="{ 'is-invalid': errors.email }"
+          :class="{ 'is-invalid': !!errors.email }"
           placeholder="you@example.com"
+          autocomplete="email"
+          autofocus
+          required
         />
         <div class="invalid-feedback">{{ errors.email }}</div>
       </div>
 
       <!-- Password -->
       <div class="mb-3">
-        <label>Password</label>
+        <label class="form-label">Password</label>
         <input
-          type="password"
+          :type="showPassword ? 'text' : 'password'"
           v-model="password"
-          required
           class="form-control"
-          :class="{ 'is-invalid': errors.password }"
-          placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"
+          :class="{ 'is-invalid': !!errors.password }"
+          placeholder="••••••••"
+          autocomplete="current-password"
+          required
         />
         <div class="invalid-feedback">{{ errors.password }}</div>
+
+        <div class="form-check mt-2">
+          <input id="showPw" class="form-check-input" type="checkbox" v-model="showPassword" />
+          <label class="form-check-label" for="showPw">Show password</label>
+        </div>
       </div>
 
       <!-- Forgot link -->
@@ -36,8 +44,17 @@
         <RouterLink to="/reset-password" class="small">Forgot password?</RouterLink>
       </div>
 
+      <!-- General error -->
+      <div v-if="errors.general" class="alert alert-danger py-2 small">
+        {{ errors.general }}
+      </div>
+
       <!-- Submit -->
-      <button type="submit" class="btn btn-color-secondary text-white w-100" :disabled="loading">
+      <button
+        type="submit"
+        class="btn btn-color-secondary text-white w-100"
+        :disabled="loading"
+      >
         <span v-if="loading" class="spinner-border spinner-border-sm me-2" />
         Login
       </button>
@@ -60,52 +77,77 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { login } from '@/services/authService';
-import { Toast } from '@/utilities/SweetAlertUtilities';
+import { login } from '@/services/authService'           // must return { token, user }
+import { useAuthStore } from '@/stores/useAuthStore'     // must expose setAuth() and isLoggedIn getter
+import { Toast } from '@/utilities/SweetAlertUtilities'
 
-const router = useRouter();
-const route = useRoute()
+const router = useRouter()
+const route  = useRoute()
+const auth   = useAuthStore()
 
-const email    = ref('');
-const password = ref('');
-const loading  = ref(false);
-const errors   = reactive<{ email?: string; password?: string }>({});
+const email        = ref('')
+const password     = ref('')
+const showPassword = ref(false)
+const loading      = ref(false)
+const errors       = reactive<{ email?: string; password?: string; general?: string }>({})
+
+onMounted(() => {
+  // If already logged in (e.g., from token in store/localStorage), skip this screen
+  if ((auth as any).isLoggedIn || auth.token) {
+    const redirect = (route.query.redirect as string) || '/profile'
+    router.replace(redirect)
+  }
+})
+
+function setFieldErrorsFrom422(payload: any) {
+  const e = payload?.errors
+  if (!e) return
+  if (e.email)    errors.email    = Array.isArray(e.email) ? e.email[0] : String(e.email)
+  if (e.password) errors.password = Array.isArray(e.password) ? e.password[0] : String(e.password)
+  if (e.general)  errors.general  = Array.isArray(e.general) ? e.general[0] : String(e.general)
+}
 
 async function handleLogin() {
-  errors.email = errors.password = undefined;
+  // reset errors
+  errors.email = errors.password = errors.general = undefined
 
-  // basic front-end validation
-  if (!email.value)  errors.email    = 'Email is required';
-  if (!password.value) errors.password = 'Password is required';
-  if (errors.email || errors.password) return;
+  // minimal client validation
+  if (!email.value)    errors.email = 'Email is required'
+  if (!password.value) errors.password = 'Password is required'
+  if (errors.email || errors.password) return
 
-  loading.value = true;
+  loading.value = true
   try {
-    await login({ email: email.value, password: password.value });
-    Toast.fire({ icon: 'success', title: 'Logged in!' });
-    const redirect = (route.query.redirect as string) || '/profile';
-    await router.push(redirect);
+    const { user, token } = await login({ email: email.value, password: password.value })
 
+    // ✅ Pinia update so the auth guard passes
+    auth.setAuth(user, token)
+
+    Toast.fire({ icon: 'success', title: 'Logged in!' })
+
+    // go back to intended page (e.g., /checkout)
+    const redirect = (route.query.redirect as string) || '/profile'
+    await router.replace(redirect)
   } catch (err: any) {
-    // Laravel returns 422 with { errors: { email: [...], password: [...] } }
     if (err.response?.status === 422) {
-      Object.assign(errors, err.response.data.errors);
+      setFieldErrorsFrom422(err.response.data)
     } else {
-      Toast.fire({ icon: 'error', title: err.response?.data?.message || 'Login failed' });
+      const msg = err.response?.data?.message || 'Login failed'
+      errors.general = msg
+      Toast.fire({ icon: 'error', title: msg })
     }
   } finally {
-    loading.value = false;
+    loading.value = false
   }
 }
 
 function loginWithGoogle() {
-  Toast.fire({ icon: 'info', title: 'Google login coming soon!' });
+  Toast.fire({ icon: 'info', title: 'Google login coming soon!' })
 }
 </script>
 
 <style scoped>
-/* Slight spacing tweak when spinner present */
-button[disabled] { opacity: 0.8; }
+button[disabled] { opacity: .85; }
 </style>

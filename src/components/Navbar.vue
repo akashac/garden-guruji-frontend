@@ -122,10 +122,15 @@ const router = useRouter()
 const auth = useAuthStore()
 
 const handleUserClick = () => {
-  if (auth.isLoggedIn()) {
-    router.push('/profile') // route for logged-in profile page
+  // make sure token is loaded after a hard refresh
+  if (!auth.token && typeof auth.hydrateFromStorage === 'function') {
+    auth.hydrateFromStorage()
+  }
+
+  if (auth.isLoggedIn) {
+    router.push({ name: 'Profile' })
   } else {
-    router.push('/login') // route for login page
+    router.push({ name: 'Login', query: { redirect: '/profile' } })
   }
 }
 
