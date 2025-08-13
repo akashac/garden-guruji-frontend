@@ -7,6 +7,14 @@ export interface LoginResponse {
   user: { id: number; name: string; email: string };
 }
 
+export interface RegisterPayload {
+  name?: string
+  email: string
+  password: string
+  password_confirmation: string
+}
+
+
 export async function login(payload: LoginPayload): Promise<LoginResponse> {
   const { data } = await api.post<LoginResponse>('/auth/login', payload);
 
@@ -15,4 +23,10 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
   api.defaults.headers.common.Authorization = `Bearer ${data.token}`;
 
   return data; // { token, user }
+}
+
+export async function register(payload: RegisterPayload) {
+  // Your API: POST /register -> 201 on success
+  const { data } = await api.post('/register', payload)
+  return data
 }
