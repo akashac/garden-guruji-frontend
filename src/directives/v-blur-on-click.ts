@@ -1,6 +1,9 @@
 // directives/v-blur-on-click.ts
 export default {
-  mounted(el: HTMLElement) {
-    el.addEventListener('click', () => el.blur())
+  beforeMount(el: HTMLElement) {
+    el.addEventListener('click', () => el.blur());
+  },
+  unmounted(el: HTMLElement) {
+    el.removeEventListener('click', () => el.blur());
   }
 }

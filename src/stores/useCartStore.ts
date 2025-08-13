@@ -24,6 +24,14 @@ export const useCartStore = defineStore('cart', {
   },
 
   actions: {
+    resetAfterLogout() {
+      this.items = []
+      this.totals = { count: 0, price: 0 }
+      // ensure no guest bleed-over; if you want to keep guest carts, remove this line
+      localStorage.removeItem('cart_guest')
+      // if you previously used 'cart' key for guest carts:
+      localStorage.removeItem('cart')
+    },
     // --- Helpers
     _applyResponse(payload: CartResponse) {
       this.items = payload.items;

@@ -1,5 +1,7 @@
 // stores/useAuthStore.ts
 import { defineStore } from 'pinia';
+import { useCartStore } from '@/stores/useCartStore.ts'
+import api from '@/utilities/axios.ts'
 interface User { id: number; name: string; email: string }
 
 export const useAuthStore = defineStore('auth', {
@@ -24,9 +26,15 @@ export const useAuthStore = defineStore('auth', {
       if (t) this.token = t;
     },
     logout() {
-      this.user = null;
-      this.token = null;
-      localStorage.removeItem('token');
+      // 1) clear auth
+      this.user = null
+      this.token = null
+      localStorage.removeItem('token')
+      delete api.defaults.headers.common.Authorization
+
+      // 2) clear cart UI state so previous user’s items disappear
+      const cart = useCartStore()
+      cart.resetAfterLogout()
     },
   },
 });

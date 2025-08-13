@@ -84,7 +84,7 @@
 
       <!-- Right Icons -->
       <div class="d-flex align-items-center">
-        <button @click="handleUserClick" class="btn text-white">
+        <button @click="handleUserClick" class="btn text-white" v-blur-on-click>
           <i class="fa fa-user fa-lg"></i>
         </button>
         <RouterLink to="/cart" class="text-white position-relative">
