@@ -79,13 +79,15 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { login } from '@/services/authService'           // must return { token, user }
-import { useAuthStore } from '@/stores/useAuthStore'     // must expose setAuth() and isLoggedIn getter
+import { login } from '@/services/authService'           // returns { token, user }
+import { useAuthStore } from '@/stores/useAuthStore'     // exposes setAuth() and isLoggedIn getter
 import { Toast } from '@/utilities/SweetAlertUtilities'
+import { useCartStore } from '@/stores/useCartStore.ts'  // 👈 make sure you instantiate it
 
 const router = useRouter()
 const route  = useRoute()
 const auth   = useAuthStore()
+const cartStore = useCartStore()                         // ✅ instantiate store (you missed the ())
 
 const email        = ref('')
 const password     = ref('')
@@ -94,7 +96,7 @@ const loading      = ref(false)
 const errors       = reactive<{ email?: string; password?: string; general?: string }>({})
 
 onMounted(() => {
-  // If already logged in (e.g., from token in store/localStorage), skip this screen
+  // If already logged in (e.g., token in store/localStorage), skip this screen
   if ((auth as any).isLoggedIn || auth.token) {
     const redirect = (route.query.redirect as string) || '/profile'
     router.replace(redirect)
@@ -124,6 +126,13 @@ async function handleLogin() {
 
     // ✅ Pinia update so the auth guard passes
     auth.setAuth(user, token)
+
+    // ✅ Merge guest cart into user cart, then reload user cart
+    try {
+      await cartStore.mergeGuestCartAndReload()
+    } catch (e) {
+      console.warn('Cart merge failed (continuing login):', e)
+    }
 
     Toast.fire({ icon: 'success', title: 'Logged in!' })
 

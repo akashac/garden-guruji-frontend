@@ -39,7 +39,7 @@
                   </div>
 
                   <!-- Remove -->
-                  <button class="btn btn-sm btn-outline-danger" @click="cart.removeFromCart(item.id)">
+                  <button class="btn btn-sm btn-outline-danger" @click="cart.removeFromCart(item.product_id)">
                     <i class="fa fa-trash"></i>
                   </button>
                 </div>
@@ -94,13 +94,14 @@ import { useCartStore } from '@/stores/useCartStore'
 import { fullImageUrl } from '@/utilities/otherUtils.ts'
 const cart = useCartStore()
 
+// <script setup>
 const decreaseQty = (item: any) => {
   if (item.quantity > 1) {
-    cart.updateQuantity(item.id, item.quantity - 1)
+    cart.updateQuantity(item.product_id, item.quantity - 1)
   }
 }
 const increaseQty = (item: any) => {
-  cart.updateQuantity(item.id, item.quantity + 1)
+  cart.updateQuantity(item.product_id, item.quantity + 1)
 }
 </script>
 
