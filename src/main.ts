@@ -26,6 +26,6 @@ app.mount('#app')
 
 
 // Load cart from localStorage
-import { useCartStore } from '@/stores/useCartStore'
-const cart = useCartStore()
-cart.loadFromLocalStorage()
+//import { useCartStore } from '@/stores/useCartStore'
+//const cart = useCartStore()
+//cart.loadFromLocalStorage()

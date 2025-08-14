@@ -3,7 +3,7 @@
     <h2 class="mb-4 text-center">Create Account</h2>
 
     <form @submit.prevent="handleRegister" novalidate>
-      <!-- Name (optional if your DB has no 'name' column, see notes) -->
+      <!-- Name (optional) -->
       <div class="mb-3">
         <label class="form-label">Name</label>
         <input
@@ -16,7 +16,23 @@
         <div class="invalid-feedback">{{ errors.name }}</div>
       </div>
 
-      <!-- Email -->
+      <!-- Mobile (required) -->
+      <div class="mb-3">
+        <label class="form-label">Mobile Number</label>
+        <input
+          type="tel"
+          v-model.trim="phone"
+          class="form-control"
+          :class="{ 'is-invalid': !!errors.phone }"
+          placeholder="+91 98765 43210"
+          autocomplete="tel"
+          required
+        />
+        <div class="form-text">Include country code if outside India (e.g., +44, +1).</div>
+        <div class="invalid-feedback">{{ errors.phone }}</div>
+      </div>
+
+      <!-- Email (required) -->
       <div class="mb-3">
         <label class="form-label">Email</label>
         <input
@@ -25,41 +41,61 @@
           class="form-control"
           :class="{ 'is-invalid': !!errors.email }"
           placeholder="you@example.com"
+          autocomplete="email"
           required
         />
         <div class="invalid-feedback">{{ errors.email }}</div>
       </div>
 
-      <!-- Password -->
+      <!-- Password (required) with eye toggle -->
       <div class="mb-3">
         <label class="form-label">Password</label>
-        <input
-          :type="showPassword ? 'text' : 'password'"
-          v-model="password"
-          class="form-control"
-          :class="{ 'is-invalid': !!errors.password }"
-          placeholder="••••••••"
-          required
-        />
-        <div class="invalid-feedback">{{ errors.password }}</div>
-        <div class="form-check mt-2">
-          <input id="showPw" class="form-check-input" type="checkbox" v-model="showPassword" />
-          <label class="form-check-label" for="showPw">Show password</label>
+        <div class="input-group">
+          <input
+            :type="showPw ? 'text' : 'password'"
+            v-model="password"
+            class="form-control"
+            :class="{ 'is-invalid': !!errors.password }"
+            placeholder="••••••••"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            @click="showPw = !showPw"
+            :aria-label="showPw ? 'Hide password' : 'Show password'"
+          >
+            <i :class="showPw ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
+          </button>
+          <div class="invalid-feedback d-block">{{ errors.password }}</div>
         </div>
+        <div class="form-text">Minimum 6 characters.</div>
       </div>
 
-      <!-- Confirm Password -->
+      <!-- Confirm Password with eye toggle -->
       <div class="mb-3">
         <label class="form-label">Confirm Password</label>
-        <input
-          :type="showPassword ? 'text' : 'password'"
-          v-model="passwordConfirmation"
-          class="form-control"
-          :class="{ 'is-invalid': !!errors.password_confirmation }"
-          placeholder="Repeat your password"
-          required
-        />
-        <div class="invalid-feedback">{{ errors.password_confirmation }}</div>
+        <div class="input-group">
+          <input
+            :type="showPw2 ? 'text' : 'password'"
+            v-model="passwordConfirmation"
+            class="form-control"
+            :class="{ 'is-invalid': !!errors.password_confirmation }"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            @click="showPw2 = !showPw2"
+            :aria-label="showPw2 ? 'Hide password' : 'Show password'"
+          >
+            <i :class="showPw2 ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
+          </button>
+          <div class="invalid-feedback d-block">{{ errors.password_confirmation }}</div>
+        </div>
       </div>
 
       <!-- General error -->
@@ -95,17 +131,27 @@ import { Toast } from '@/utilities/SweetAlertUtilities'
 
 const router = useRouter()
 
-const name = ref('')                      // optional (see backend note)
+const name = ref('')
+const phone = ref('')
 const email = ref('')
 const password = ref('')
 const passwordConfirmation = ref('')
-const showPassword = ref(false)
+
+const showPw  = ref(false)
+const showPw2 = ref(false)
 const loading = ref(false)
 
 const errors = reactive<Record<string, string | undefined>>({})
 
 function basicValidate() {
-  errors.name = errors.email = errors.password = errors.password_confirmation = errors.general = undefined
+  errors.name = errors.phone = errors.email = errors.password = errors.password_confirmation = errors.general = undefined
+
+  // phone (allow + and 7-15 digits)
+  if (!phone.value) {
+    errors.phone = 'Mobile number is required'
+  } else if (!/^\+?[0-9\s-]{7,15}$/.test(phone.value)) {
+    errors.phone = 'Please enter a valid mobile number'
+  }
 
   if (!email.value) errors.email = 'Email is required'
   if (!password.value) errors.password = 'Password is required'
@@ -114,9 +160,7 @@ function basicValidate() {
   if (password.value && passwordConfirmation.value && password.value !== passwordConfirmation.value) {
     errors.password_confirmation = 'Passwords do not match'
   }
-  // Name only if you actually store it (see notes)
-  // if (!name.value) errors.name = 'Name is required'
-  return !(errors.email || errors.password || errors.password_confirmation || errors.name)
+  return !(errors.phone || errors.email || errors.password || errors.password_confirmation)
 }
 
 async function handleRegister() {
@@ -125,7 +169,9 @@ async function handleRegister() {
   loading.value = true
   try {
     await register({
+      // send name only if your DB has a column for it
       name: name.value || undefined,
+      phone: phone.value,
       email: email.value,
       password: password.value,
       password_confirmation: passwordConfirmation.value
@@ -136,11 +182,11 @@ async function handleRegister() {
   } catch (err: any) {
     if (err.response?.status === 422) {
       const e = err.response.data?.errors || {}
-      // Map Laravel errors
+      errors.name = e.name?.[0]
+      errors.phone = e.phone?.[0]
       errors.email = e.email?.[0]
       errors.password = e.password?.[0]
       errors.password_confirmation = e.password_confirmation?.[0] || e.password?.[0]
-      errors.name = e.name?.[0]
     } else {
       const msg = err.response?.data?.message || 'Registration failed'
       errors.general = msg

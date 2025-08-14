@@ -9,6 +9,7 @@ export interface LoginResponse {
 
 export interface RegisterPayload {
   name?: string
+  phone: string
   email: string
   password: string
   password_confirmation: string
