@@ -26,7 +26,7 @@
         <!-- Dashboard -->
         <div v-if="section === 'dashboard'" class="card p-4">
           <h5>Dashboard</h5>
-          <p>Welcome back, {{ auth.user?.name || 'there' }}!</p>
+          <p>Welcome, {{ auth.user?.name || 'there' }}!</p>
         </div>
 
         <!-- Orders -->
@@ -153,6 +153,80 @@
         </div>
       </main>
     </div>
+
+
+
+
+    <!-- Modal -->
+    <div class="modal" id="addressModal" tabindex="-1" aria-labelledby="addressModalTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" >
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addressModalTitle">{{ form.id ? 'Edit Address' : 'Add Address' }}</h5>
+            <i class="fa-solid fa-xmark fa-2x" @click="cancelForm"></i>
+          </div>
+          <div class="modal-body">
+            <form @submit.prevent="submitForm" class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Name</label>
+                <input v-model.trim="form.name" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input v-model.trim="form.phone" class="form-control" required />
+              </div>
+              <div class="col-md-12">
+                <label class="form-label">Email</label>
+                <input type="email" v-model.trim="form.email" class="form-control" required />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Address line 1</label>
+                <input v-model.trim="form.address_line1" class="form-control" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Address line 2 (optional)</label>
+                <input v-model.trim="form.address_line2" class="form-control" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">City</label>
+                <input v-model.trim="form.city" class="form-control" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">State</label>
+                <input v-model.trim="form.state" class="form-control" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Postal Code</label>
+                <input v-model.trim="form.postal_code" class="form-control" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Country</label>
+                <input v-model.trim="form.country" class="form-control" required />
+              </div>
+
+              <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check">
+                  <input id="isDefault" type="checkbox" class="form-check-input" v-model="form.is_default" />
+                  <label class="form-check-label" for="isDefault">Set as preferred</label>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex gap-2 mt-4">
+                <button class="btn btn-color-secondary text-white" type="submit" :disabled="saving">
+                  <span v-if="saving" class="spinner-border spinner-border-sm me-2" />
+                  {{ form.id ? 'Update' : 'Save' }}
+                </button>
+                <button class="btn btn-outline-secondary" type="button" @click="cancelForm">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </section>
 </template>
 
@@ -162,6 +236,9 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { AddressService, type Address, type AddressPayload } from '@/services/addressService'
 import { Toast } from '@/utilities/SweetAlertUtilities'
+
+declare let $: any
+declare let Swal: any
 
 const auth   = useAuthStore()
 const router = useRouter()
@@ -209,16 +286,19 @@ function blankForm() {
 
 function openCreate() {
   blankForm()
-  showForm.value = true
+  //showForm.value = true
+  $('#addressModal').modal('show')
 }
 
 function openEdit(addr: Address) {
   form.value = { ...addr }  // includes id + fields
-  showForm.value = true
+  //showForm.value = true
+  $('#addressModal').modal('show')
   // don’t force editing is_default here—checkbox remains editable
 }
 
 function cancelForm() {
+  $('#addressModal').modal('hide')
   showForm.value = false
   blankForm()
 }
@@ -246,6 +326,7 @@ async function submitForm() {
     }
     showForm.value = false
     blankForm()
+    $('#addressModal').modal('hide')
   } catch (e: any) {
     Toast.fire({ icon: 'error', title: e?.response?.data?.message || 'Save failed' })
   } finally {
@@ -254,12 +335,42 @@ async function submitForm() {
 }
 
 async function removeAddress(id: number) {
-  try {
-    addresses.value = await AddressService.remove(id)
-    Toast.fire({ icon: 'success', title: 'Address deleted' })
-  } catch (e: any) {
-    Toast.fire({ icon: 'error', title: e?.response?.data?.message || 'Delete failed' })
-  }
+
+
+
+
+
+  Swal.fire({
+    icon: 'question',
+    title: 'Are you sure you want to delete this address?',
+    showCancelButton: true,
+    cancelButtonText: 'No',
+    confirmButtonText: 'Yes',
+    customClass: {
+      cancelButton: 'btn btn-outline-secondary',
+      confirmButton: 'btn btn-color-secondary'
+    }
+  }).then(async (result: any) => {
+    if (result.isConfirmed) {
+      try {
+        addresses.value = await AddressService.remove(id)
+        Toast.fire({ icon: 'success', title: 'Address deleted' })
+      } catch (e: any) {
+        Toast.fire({ icon: 'error', title: e?.response?.data?.message || 'Delete failed' })
+      }
+
+
+    } else {
+      //Swal.fire('Änderungen werden nicht gespeichert', '', 'info')
+    }
+  })
+
+
+
+
+
+
+
 }
 
 async function setDefault(id: number) {
