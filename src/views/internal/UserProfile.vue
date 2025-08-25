@@ -335,11 +335,6 @@ async function submitForm() {
 }
 
 async function removeAddress(id: number) {
-
-
-
-
-
   Swal.fire({
     icon: 'question',
     title: 'Are you sure you want to delete this address?',

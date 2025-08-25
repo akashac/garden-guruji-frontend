@@ -1,3 +1,4 @@
+<!-- src/views/internal/Checkout.vue -->
 <template>
   <section class="container py-5">
     <h2 class="mb-4 text-center">Checkout</h2>
@@ -11,13 +12,12 @@
             <h4 class="mb-3">Delivery Address</h4>
 
             <div v-if="addresses.length">
-              <!-- Default appears first; others afterwards -->
               <div class="vstack gap-2">
                 <label
                   v-for="addr in addresses"
                   :key="addr.id"
                   class="addr-radio form-check p-3 border rounded"
-                  :class="{ 'border-success': selectedAddressId === addr.id }"
+                  :class="{ 'is-selected': selectedAddressId === addr.id }"
                 >
                   <input
                     class="form-check-input me-2"
@@ -28,7 +28,8 @@
                   />
                   <div class="d-inline-block">
                     <div class="fw-semibold">
-                      {{ addr.name }} <span v-if="addr.is_default" class="badge bg-success ms-2">Default</span>
+                      {{ addr.name }}
+                      <span v-if="addr.is_default" class="badge bg-success ms-2">Default</span>
                     </div>
                     <div class="small text-muted">
                       {{ addr.address_line1 }}<span v-if="addr.address_line2">, {{ addr.address_line2 }}</span>,
@@ -52,7 +53,6 @@
               </div>
             </div>
 
-            <!-- No addresses yet -->
             <div v-else class="text-muted">
               You don’t have any saved address. Please add one below.
             </div>
@@ -110,7 +110,8 @@
                 </div>
 
                 <div class="col-12">
-                  <button class="btn btn-color-secondary text-white">
+                  <button class="btn btn-color-secondary text-white" :disabled="savingAddr">
+                    <span v-if="savingAddr" class="spinner-border spinner-border-sm me-2" />
                     Save Address
                   </button>
                 </div>
@@ -119,17 +120,41 @@
           </div>
         </div>
 
-        <!-- Payment -->
+        <!-- Payment (ONLINE ONLY) -->
         <div class="card mb-4">
           <div class="card-body">
             <h4 class="mb-3">Payment Method</h4>
-            <div class="form-check mb-2">
-              <input class="form-check-input" type="radio" id="cod" value="cod" v-model="payment" />
-              <label for="cod" class="form-check-label">Cash on Delivery</label>
+
+            <div class="vstack gap-2">
+              <label class="pay-radio form-check p-3 border rounded" :class="{ 'is-selected': payment === 'upi' }">
+                <input class="form-check-input me-2" type="radio" value="upi" v-model="payment" />
+                <span class="fw-semibold">
+                  <i class="fa fa-mobile-screen me-2"></i> UPI (GPay/PhonePe/Paytm)
+                </span>
+                <div class="small text-muted">Pay using UPI apps or UPI ID.</div>
+              </label>
+
+              <label class="pay-radio form-check p-3 border rounded" :class="{ 'is-selected': payment === 'netbanking' }">
+                <input class="form-check-input me-2" type="radio" value="netbanking" v-model="payment" />
+                <span class="fw-semibold">
+                  <i class="fa fa-building-columns me-2"></i> NetBanking
+                </span>
+                <div class="small text-muted">Pay securely via your bank account.</div>
+              </label>
+
+              <label class="pay-radio form-check p-3 border rounded" :class="{ 'is-selected': payment === 'card' }">
+                <input class="form-check-input me-2" type="radio" value="card" v-model="payment" />
+                <span class="fw-semibold">
+                  <i class="fa fa-credit-card me-2"></i> Credit / Debit Card
+                </span>
+                <div class="small text-muted">Visa, Mastercard, RuPay, etc.</div>
+              </label>
             </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" id="online" value="online" v-model="payment" />
-              <label for="online" class="form-check-label">UPI / Net Banking</label>
+
+            <!-- Optional: method-specific inputs -->
+            <div class="mt-3" v-if="payment === 'upi'">
+              <label class="form-label small">Enter UPI ID (optional)</label>
+              <input class="form-control" v-model.trim="paymentMeta.upiId" placeholder="name@bank" />
             </div>
           </div>
         </div>
@@ -143,22 +168,26 @@
             <li
               class="list-group-item d-flex justify-content-between align-items-center"
               v-for="item in cart.items"
-              :key="item.id"
+              :key="(item as any).product_id ?? (item as any).id"
             >
               <div>
                 <strong>{{ item.name }}</strong><br />
                 <small>Qty: {{ item.quantity }}</small>
               </div>
-              <span>₹{{ item.price * item.quantity }}</span>
+              <span>₹{{ (item.price * item.quantity).toFixed(2) }}</span>
             </li>
             <li class="list-group-item d-flex justify-content-between">
               <strong>Total</strong>
-              <strong>₹{{ cart.totalPrice }}</strong>
+              <strong>₹{{ cart.totalPrice.toFixed(2) }}</strong>
             </li>
           </ul>
-          <button class="btn btn-color-secondary text-white w-100" :disabled="placing" @click="placeOrder">
+          <button
+            class="btn btn-color-secondary text-white w-100"
+            :disabled="placing || !selectedAddressId || !cart.items.length"
+            @click="payAndPlaceOrder"
+          >
             <span v-if="placing" class="spinner-border spinner-border-sm me-2" />
-            Place Order
+            Pay & Place Order
           </button>
         </div>
       </div>
@@ -170,88 +199,136 @@
 import { ref, onMounted } from 'vue'
 import { useCartStore } from '@/stores/useCartStore'
 import { AddressService, type Address, type AddressCreatePayload } from '@/services/addressService'
-import { OrderService } from '@/services/orderService'
+import { PaymentService } from '@/services/paymentService'
+import { loadRazorpay } from '@/utilities/loadRazorpay'
 import { useRouter } from 'vue-router'
 import { Toast } from '@/utilities/SweetAlertUtilities'
 
 const cart = useCartStore()
 const router = useRouter()
 
+/* Addresses */
 const addresses = ref<Address[]>([])
 const selectedAddressId = ref<number | null>(null)
 const showNewAddress = ref(false)
-const placing = ref(false)
+const savingAddr = ref(false)
 
+/* New address form */
 const newAddr = ref<AddressCreatePayload>({
-  name: '',
-  phone: '',
-  email: '',
-  address_line1: '',
-  address_line2: '',
-  city: '',
-  state: '',
-  postal_code: '',
-  country: '',
+  name: '', phone: '', email: '',
+  address_line1: '', address_line2: '',
+  city: '', state: '', postal_code: '', country: '',
   is_default: false
 })
 
-const payment = ref<'cod' | 'online'>('cod')
+/* Payment (online only) */
+const payment = ref<'upi' | 'netbanking' | 'card'>('upi')
+const paymentMeta = ref<{ upiId?: string }>({})
+const placing = ref(false)
+
+/* Normalize API responses */
+function normalizeAddressResponse(res: any) {
+  const list: Address[] = Array.isArray(res) ? res : (res?.addresses ?? [])
+  const defaultId: number | null = Array.isArray(res)
+    ? (list.find(a => a.is_default)?.id ?? null)
+    : (res?.default_address_id ?? null)
+  return { list, defaultId }
+}
 
 onMounted(async () => {
-  const { addresses: list, default_address_id } = await AddressService.list()
-  // default first, others after (API already sorts, but ensure anyway)
+  const res = await AddressService.getAll()
+  const { list, defaultId } = normalizeAddressResponse(res)
   addresses.value = [...list].sort((a, b) => Number(b.is_default) - Number(a.is_default))
-  if (default_address_id) {
-    selectedAddressId.value = default_address_id
-  } else if (addresses.value.length) {
-    selectedAddressId.value = addresses.value[0].id
-  } else {
-    showNewAddress.value = true
-  }
+  if (defaultId) selectedAddressId.value = defaultId
+  else if (addresses.value.length) selectedAddressId.value = addresses.value[0].id
+  else showNewAddress.value = true
 })
 
 async function saveNewAddress() {
-  // minimal client validation
   if (!newAddr.value.name || !newAddr.value.phone || !newAddr.value.address_line1 || !newAddr.value.city || !newAddr.value.postal_code) {
     Toast.fire({ icon: 'error', title: 'Please fill all required address fields.' })
     return
   }
-  const saved = await AddressService.create(newAddr.value)
-  // refresh list quickly
-  const { addresses: list, default_address_id } = await AddressService.list()
-  addresses.value = [...list].sort((a, b) => Number(b.is_default) - Number(a.is_default))
-  // select the newly created (or default if user set it)
-  selectedAddressId.value = saved.id
-  showNewAddress.value = false
-  Toast.fire({ icon: 'success', title: 'Address saved' })
+  try {
+    savingAddr.value = true
+    const created = await AddressService.create(newAddr.value)
+    const res = await AddressService.getAll()
+    const { list } = normalizeAddressResponse(res)
+    addresses.value = [...list].sort((a, b) => Number(b.is_default) - Number(a.is_default))
+    selectedAddressId.value = created?.id ?? list.find(a => a.is_default)?.id ?? (list[0]?.id ?? null)
+    showNewAddress.value = false
+    Toast.fire({ icon: 'success', title: 'Address saved' })
+  } finally {
+    savingAddr.value = false
+  }
 }
 
-async function placeOrder() {
-  if (!cart.items.length) {
-    Toast.fire({ icon: 'error', title: 'Your cart is empty.' })
-    return
+function methodsForRazorpay(selected: 'upi'|'netbanking'|'card') {
+  return {
+    upi:        selected === 'upi',
+    netbanking: selected === 'netbanking',
+    card:       selected === 'card'
   }
-  if (!selectedAddressId.value) {
-    Toast.fire({ icon: 'error', title: 'Please select or add a delivery address.' })
-    return
-  }
+}
+
+async function payAndPlaceOrder() {
+  if (!cart.items.length) return Toast.fire({ icon: 'error', title: 'Your cart is empty.' })
+  if (!selectedAddressId.value) return Toast.fire({ icon: 'error', title: 'Please select an address.' })
+
   placing.value = true
   try {
-    const items = cart.items.map(i => ({
-      product_id: i.id,
-      quantity: i.quantity,
-      price: i.price
-    }))
-    const res = await OrderService.create({
+    // 1) Ask backend to create local+gateway order using server-side cart
+    const created = await PaymentService.createOrder({
       address_id: selectedAddressId.value,
       payment_method: payment.value,
-      items
+      payment_meta: paymentMeta.value
     })
-    Toast.fire({ icon: 'success', title: 'Order placed!' })
-    cart.clearCart()
-    router.push({ name: 'Profile' }) // or to an Order Confirmation page
+
+    // 2) Load Razorpay widget
+    const loaded = await loadRazorpay()
+    if (!loaded) {
+      Toast.fire({ icon: 'error', title: 'Unable to load payment gateway.' })
+      placing.value = false
+      return
+    }
+
+    // 3) Open checkout
+    const options: any = {
+      key: created.key_id,
+      amount: created.amount_paise,
+      currency: created.currency,
+      name: 'Garden Guruji',
+      description: `Order #${created.order_id}`,
+      order_id: created.razorpay_order_id,
+      prefill: created.prefill || {},
+      theme: { color: '#2d6a4f' },
+      method: methodsForRazorpay(payment.value), // show only the chosen family
+      handler: async (resp: any) => {
+        try {
+          await PaymentService.verify({
+            order_id: created.order_id,
+            razorpay_order_id: resp.razorpay_order_id,
+            razorpay_payment_id: resp.razorpay_payment_id,
+            razorpay_signature: resp.razorpay_signature
+          })
+          Toast.fire({ icon: 'success', title: 'Payment successful!' })
+          await cart.clearCart()
+          router.push({ name: 'Profile' })
+        } catch (e: any) {
+          Toast.fire({ icon: 'error', title: e?.response?.data?.message || 'Verification failed' })
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          // user closed without paying; optionally notify server
+        }
+      }
+    }
+
+    const rzp = new (window as any).Razorpay(options)
+    rzp.open()
   } catch (e: any) {
-    Toast.fire({ icon: 'error', title: e?.response?.data?.message || 'Failed to place order' })
+    Toast.fire({ icon: 'error', title: e?.response?.data?.message || 'Checkout init failed' })
   } finally {
     placing.value = false
   }
@@ -259,7 +336,57 @@ async function placeOrder() {
 </script>
 
 <style scoped>
-.addr-radio { cursor: pointer; }
-.addr-radio .form-check-input { margin-top: 0.35rem; }
-.addr-radio.border-success { box-shadow: 0 0 0 2px rgba(25,135,84,.25); }
+/* Address radios */
+.addr-radio {
+  border: 1.5px solid var(--bs-border-color, #dee2e6);
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.addr-radio .form-check-input {
+  position: static;
+  float: none;
+  margin-top: .2rem;
+  margin-right: .5rem;
+}
+.addr-radio.is-selected {
+  border-color: var(--bs-success);
+  background: rgba(25,135,84,.06);
+  box-shadow: 0 0 0 3px rgba(25,135,84,.25);
+}
+.addr-radio .form-check-input:checked {
+  background-color: var(--bs-success);
+  border-color: var(--bs-success);
+}
+.addr-radio:has(.form-check-input:checked) {
+  border-color: var(--bs-success);
+  background: rgba(25,135,84,.06);
+  box-shadow: 0 0 0 3px rgba(25,135,84,.25);
+}
+
+/* Payment radios */
+.pay-radio {
+  border: 1.5px solid var(--bs-border-color, #dee2e6);
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.pay-radio .form-check-input {
+  position: static;
+  float: none;
+  margin-top: .2rem;
+  margin-right: .5rem;
+}
+.pay-radio.is-selected {
+  border-color: var(--bs-success);
+  background: rgba(25,135,84,.06);
+  box-shadow: 0 0 0 3px rgba(25,135,84,.25);
+}
+.pay-radio .form-check-input:checked {
+  background-color: var(--bs-success);
+  border-color: var(--bs-success);
+}
+.pay-radio:has(.form-check-input:checked) {
+  border-color: var(--bs-success);
+  background: rgba(25,135,84,.06);
+  box-shadow: 0 0 0 3px rgba(25,135,84,.25);
+}
 </style>

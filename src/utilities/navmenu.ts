@@ -49,9 +49,10 @@ export const dropdownMenus = [
 
 
 export const staticLinks = [
+  { label: 'Home', path: '/' },
   { label: 'Products', path: '/products' },
   { label: 'About', path: '/about' },
-  { label: 'Blog', path: '/blog' },
+  //{ label: 'Blog', path: '/blog' },
   { label: 'Contact', path: '/contact' }
 ]
 
